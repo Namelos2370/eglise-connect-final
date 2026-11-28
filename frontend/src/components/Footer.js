@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="app-footer">
       <div className="footer-content">
         <div style={{ margin: '4px auto 18px', padding: '14px 16px', maxWidth: 420, borderRadius: 16, background: 'linear-gradient(135deg, #0b1f4d, #1a4fb8)', color: '#fff', textAlign: 'center' }}>
-          <div style={{ fontSize: '0.7em', letterSpacing: 2, opacity: 0.8, textTransform: 'uppercase' }}>Partenaire officiel</div>
+          <div style={{ fontSize: '0.7em', letterSpacing: 2, opacity: 0.8, textTransform: 'uppercase' }}>Avec le soutien de</div>
           <div style={{ fontSize: '1.35em', fontWeight: 800, letterSpacing: 1, margin: '4px 0 2px' }}>⚡ BLUE ENERGY</div>
           <div style={{ fontSize: '0.85em', fontStyle: 'italic', opacity: 0.9 }}>Elevate your standard — streetwear à Yaoundé</div>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 14, marginTop: 10, fontSize: '0.85em', flexWrap: 'wrap' }}>
