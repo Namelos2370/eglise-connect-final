@@ -11,7 +11,6 @@ export default function Footer() {
           <div style={{ fontSize: '0.85em', fontStyle: 'italic', opacity: 0.9 }}>Elevate your standard — streetwear à Yaoundé</div>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 14, marginTop: 10, fontSize: '0.85em', flexWrap: 'wrap' }}>
             <a href="https://blue-energy-store.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontWeight: 700 }}>Boutique</a>
-            <a href="https://blue-energy-store.vercel.app" target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontWeight: 700 }}>Boutique</a>
             <a href="https://www.instagram.com/blueenergy237" target="_blank" rel="noopener noreferrer" style={{ color: '#fff' }}>Instagram</a>
             <a href="https://www.tiktok.com/@blueenergy237" target="_blank" rel="noopener noreferrer" style={{ color: '#fff' }}>TikTok</a>
             <a href="https://wa.me/237658980051" target="_blank" rel="noopener noreferrer" style={{ color: '#fff' }}>WhatsApp</a>
