@@ -51,7 +51,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // --- CONNEXION BASE DE DONNÉES ---
 mongoose.connect(process.env.MONGO_URI)
-  .then(async () => { console.log('Connexion à MongoDB réussie !'); try { await parishRoutes.ensurePilotParish(); } catch (e) { console.error('Paroisse pilote:', e.message); } })
+  .then(async () => { console.log('Connexion à MongoDB réussie !'); try { await parishRoutes.ensurePilotParish(); } catch (e) { console.error('Paroisse pilote:', e.message); } if (process.env.SCHEDULER_ENABLED !== 'false') require('./services/scheduler').start(); })
   .catch((err) => console.error('Erreur de connexion MongoDB:', err));
 
 // --- ROUTES ---
