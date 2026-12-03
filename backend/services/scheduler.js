@@ -3,6 +3,8 @@
 const ScheduledPost = require('../models/ScheduledPost');
 const Post = require('../models/Post');
 const User = require('../models/User');
+const Media = require('../models/Media');
+const API_URL = (process.env.PUBLIC_API_URL || 'https://api.eglise-connect.com').replace(/\/$/, '');
 const { broadcastPush } = require('../middleware/push');
 
 const MAX_LATE_MS = 3 * 60 * 60 * 1000; // au-delà de 3 h de retard (serveur éteint), on ne publie plus : "missed"
@@ -26,6 +28,11 @@ async function publish(sp) {
     if (!author) throw new Error('Aucun compte admin trouvé');
     // Compte admin : publié directement (pas de modération)
     const post = await Post.create({ content: sp.content, author: author._id, parish: sp.parish || undefined, status: 'approved' });
+    if (sp.video) {
+      try {
+        await Media.create({ title: sp.videoTitle || TITLES[sp.slot] || 'Vidéo du jour', description: sp.content.split('\n').slice(0, 4).join(' ').replace(/\s+/g, ' ').slice(0, 300), category: sp.videoCategory || 'Autre', fileUrl: `${API_URL}/uploads/daily/${sp.video}`, fileType: 'video', author: author._id, status: 'approved' });
+      } catch (e) { console.error('Scheduler vidéo:', e.message); }
+    }
     sp.postId = post._id; sp.publishedAt = new Date(); sp.status = 'published';
     await sp.save();
     if (sp.notify) {

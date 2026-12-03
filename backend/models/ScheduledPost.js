@@ -7,6 +7,9 @@ const scheduledPostSchema = mongoose.Schema({
   scheduledFor: { type: Date, required: true, index: true },
   status: { type: String, enum: ['pending', 'publishing', 'published', 'missed', 'failed'], default: 'pending', index: true },
   notify: { type: Boolean, default: true },
+  video: String, // fichier dans backend/uploads/daily (ex. 'm00.mp4') : publié aussi dans la section Médias
+  videoTitle: String,
+  videoCategory: { type: String, default: 'Enseignement' },
   parish: { type: mongoose.Schema.Types.ObjectId, ref: 'Parish' },
   postId: { type: mongoose.Schema.Types.ObjectId, ref: 'Post' },
   publishedAt: Date,
