@@ -24,4 +24,22 @@ async function sendPush(userId, payload) {
   } catch (e) { console.error('Erreur push:', e.message); }
 }
 
-module.exports = { sendPush, enabled };
+// Envoie une notification à TOUS les appareils inscrits (publications programmées).
+// Les utilisateurs qui ont désactivé les notifications dans leurs préférences sont exclus. Retourne le nombre d'envois réussis.
+async function broadcastPush(payload) {
+  if (!enabled) return 0;
+  const User = require('../models/User');
+  const optedOut = await User.find({ 'preferences.notifications': false }).distinct('_id');
+  const subs = await PushSubscription.find(optedOut.length ? { user: { $nin: optedOut } } : {});
+  const body = JSON.stringify(payload);
+  let sent = 0;
+  for (let i = 0; i < subs.length; i += 50) {
+    await Promise.all(subs.slice(i, i + 50).map(async (s) => {
+      try { await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, body); sent++; }
+      catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await PushSubscription.deleteOne({ _id: s._id }); }
+    }));
+  }
+  return sent;
+}
+
+module.exports = { sendPush, broadcastPush, enabled };

@@ -9,6 +9,7 @@ const Donation = require('../models/Donation');
 const Subscriber = require('../models/Subscriber');
 const auth = require('../middleware/authMiddleware');
 const admin = require('../middleware/adminMiddleware');
+const ScheduledPost = require('../models/ScheduledPost');
 const nodemailer = require('nodemailer');
 
 // Configuration Email (Pour la Newsletter)
@@ -214,6 +215,25 @@ router.post('/newsletter/send', async (req, res) => {
         await transporter.sendMail(mailOptions);
         res.status(200).json({ message: `Envoyé à ${emailList.length} personnes.` });
     } catch (error) { res.status(500).json({ error: "Erreur d'envoi." }); }
+});
+
+// PUBLICATIONS PROGRAMMÉES (publiées automatiquement par le serveur)
+router.get('/scheduled', async (req, res) => {
+  try { res.status(200).json(await ScheduledPost.find().sort({ scheduledFor: 1 }).limit(200)); }
+  catch (error) { res.status(500).json({ error: error.message }); }
+});
+router.post('/scheduled', async (req, res) => {
+  try {
+    const { content, scheduledFor, slot, notify } = req.body;
+    const when = new Date(scheduledFor);
+    if (!content || !String(content).trim() || isNaN(when)) return res.status(400).json({ error: 'Contenu et date valides requis' });
+    const sp = await ScheduledPost.create({ content: String(content).trim(), scheduledFor: when, slot: ['morning', 'evening'].includes(slot) ? slot : 'custom', notify: notify !== false });
+    res.status(201).json(sp);
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+router.delete('/scheduled/:id', async (req, res) => {
+  try { await ScheduledPost.deleteOne({ _id: req.params.id, status: 'pending' }); res.status(200).json({ message: 'Supprimée' }); }
+  catch (error) { res.status(500).json({ error: error.message }); }
 });
 
 module.exports = router;
