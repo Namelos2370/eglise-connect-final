@@ -10,11 +10,22 @@ const { broadcastPush } = require('../middleware/push');
 const MAX_LATE_MS = 3 * 60 * 60 * 1000; // au-delà de 3 h de retard (serveur éteint), on ne publie plus : "missed"
 let running = false;
 
-async function resolveAuthor() {
-  const email = process.env.SCHEDULER_AUTHOR_EMAIL;
-  let u = email ? await User.findOne({ email: email.toLowerCase() }) : null;
-  if (!u) u = await User.findOne({ role: 'admin' }).sort({ createdAt: 1 });
-  return u;
+// Comptes éditoriaux (créés par scripts/create-editorial-accounts.js) : un auteur par créneau pour varier les publications.
+// Surchargeables avec SCHEDULER_AUTHOR_EMAIL_MORNING / _EVENING ; à défaut, retombe sur SCHEDULER_AUTHOR_EMAIL puis sur le 1er admin.
+const EDITORIAL_EMAILS = { morning: 'verset@eglise-connect.com', evening: 'priere@eglise-connect.com' };
+
+async function resolveAuthor(slot) {
+  const candidates = [];
+  if (slot === 'morning' || slot === 'evening') {
+    candidates.push(process.env[`SCHEDULER_AUTHOR_EMAIL_${slot.toUpperCase()}`] || EDITORIAL_EMAILS[slot]);
+  }
+  candidates.push(process.env.SCHEDULER_AUTHOR_EMAIL);
+  for (const email of candidates) {
+    if (!email) continue;
+    const u = await User.findOne({ email: email.toLowerCase() });
+    if (u) return u;
+  }
+  return User.findOne({ role: 'admin' }).sort({ createdAt: 1 });
 }
 
 const TITLES = { morning: '🌅 Verset du jour', evening: '🌙 Prière du soir', custom: 'Église Connect' };
@@ -24,7 +35,7 @@ async function publish(sp) {
     if (Date.now() - sp.scheduledFor.getTime() > MAX_LATE_MS) {
       sp.status = 'missed'; await sp.save(); return;
     }
-    const author = await resolveAuthor();
+    const author = await resolveAuthor(sp.slot);
     if (!author) throw new Error('Aucun compte admin trouvé');
     // Compte admin : publié directement (pas de modération)
     const post = await Post.create({ content: sp.content, author: author._id, parish: sp.parish || undefined, status: 'approved' });
