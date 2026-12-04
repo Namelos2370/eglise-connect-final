@@ -24,6 +24,7 @@ const path = require('path');
       const vid = hasVideo ? { video: vf, videoTitle: slot === 'morning' ? `Verset du jour — jour ${i + 1}` : `Prière du soir — jour ${i + 1}`, videoCategory: slot === 'morning' ? 'Enseignement' : 'Autre' } : {};
       const existing = await ScheduledPost.findOne({ scheduledFor: when, slot });
       if (existing) {
+        if (existing.status === 'pending' && existing.content !== days[i][slot]) { existing.content = days[i][slot]; await existing.save(); updated++; }
         if (hasVideo && !existing.video && existing.status === 'pending') { Object.assign(existing, vid); await existing.save(); updated++; }
         continue;
       }
