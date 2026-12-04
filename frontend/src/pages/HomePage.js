@@ -11,6 +11,7 @@ import {
   FaQuoteLeft, FaSignInAlt, FaUserPlus, FaBookOpen, FaPrayingHands,
   FaUsers, FaEnvelope, FaGlobeAfrica, FaChurch, FaHeart
 } from 'react-icons/fa';
+import { verseOfTheDay } from '../data/verses';
 
 export default function HomePage() {
   const { user } = useContext(AuthContext);
@@ -19,17 +20,7 @@ export default function HomePage() {
   const { looksLikeBot, Honeypot } = useAntiSpam();
 
   useEffect(() => {
-    // (La logique du verset reste la même pour l'instant)
-    const versesList = [
-      { text: "Car Dieu a tant aimé le monde...", ref: "Jean 3:16" },
-      { text: "L'Éternel est mon berger...", ref: "Psaume 23:1" }
-    ];
-    const today = new Date();
-    const start = new Date(today.getFullYear(), 0, 0);
-    const diff = today - start;
-    const oneDay = 1000 * 60 * 60 * 24;
-    const dayOfYear = Math.floor(diff / oneDay);
-    setVerse(versesList[dayOfYear % versesList.length]);
+    setVerse(verseOfTheDay());
   }, []);
 
   const handleSubscribe = async (e) => {
