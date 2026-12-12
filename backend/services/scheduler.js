@@ -12,11 +12,15 @@ let running = false;
 
 // Comptes éditoriaux (créés par scripts/create-editorial-accounts.js) : un auteur par créneau pour varier les publications.
 // Surchargeables avec SCHEDULER_AUTHOR_EMAIL_MORNING / _EVENING ; à défaut, retombe sur SCHEDULER_AUTHOR_EMAIL puis sur le 1er admin.
-const EDITORIAL_EMAILS = { morning: 'verset@eglise-connect.com', evening: 'priere@eglise-connect.com' };
+const EDITORIAL_EMAILS = {
+  morning: 'verset@eglise-connect.com', evening: 'priere@eglise-connect.com',
+  thought: 'sagesse@eglise-connect.com', story: 'sagesse@eglise-connect.com',
+  question: 'equipe@eglise-connect.com', church: 'equipe@eglise-connect.com', prayerwall: 'equipe@eglise-connect.com'
+};
 
 async function resolveAuthor(slot) {
   const candidates = [];
-  if (slot === 'morning' || slot === 'evening') {
+  if (EDITORIAL_EMAILS[slot]) {
     candidates.push(process.env[`SCHEDULER_AUTHOR_EMAIL_${slot.toUpperCase()}`] || EDITORIAL_EMAILS[slot]);
   }
   candidates.push(process.env.SCHEDULER_AUTHOR_EMAIL);
@@ -28,7 +32,7 @@ async function resolveAuthor(slot) {
   return User.findOne({ role: 'admin' }).sort({ createdAt: 1 });
 }
 
-const TITLES = { morning: '🌅 Verset du jour', evening: '🌙 Prière du soir', custom: 'Église Connect' };
+const TITLES = { morning: '🌅 Verset du jour', evening: '🌙 Prière du soir', thought: '💡 Pensée du jour', question: '💬 Question du jour', story: '📖 Histoire de foi', church: '⛪ Vie de l’Église', prayerwall: '🙏 Mur de prières', custom: 'Église Connect' };
 
 async function publish(sp) {
   try {

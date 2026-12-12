@@ -1,4 +1,6 @@
-// Crée (ou met à jour) les 2 comptes éditoriaux qui publient les contenus programmés :
+// Crée les comptes éditoriaux qui publient les contenus programmés (4 comptes) :
+//   « Sagesse & Foi » (sagesse@) : pensées + histoires de foi ; « Équipe Église Connect » (equipe@) : questions + vie de l'Église
+// Les 2 premiers :
 //   « Verset du jour »  → publications de 8h      (verset@eglise-connect.com)
 //   « Prière du soir »  → publications de 18h30   (priere@eglise-connect.com)
 // Ce sont des comptes d'équipe (pas de fausses personnes). Mot de passe aléatoire non conservé : on ne s'y connecte pas.
@@ -11,6 +13,8 @@ const User = require('../models/User');
 
 const ACCOUNTS = [
   { email: 'verset@eglise-connect.com', name: 'Verset du jour', bio: 'Chaque matin à 8h, une parole de la Bible pour bien commencer la journée. 🌅' },
+  { email: 'sagesse@eglise-connect.com', name: 'Sagesse & Foi', bio: 'Pensées du jour et histoires de foi pour nourrir ton chemin. 💡📖' },
+  { email: 'equipe@eglise-connect.com', name: 'Équipe Église Connect', bio: 'Les nouvelles de la communauté et vos questions du jour. ⛪' },
   { email: 'priere@eglise-connect.com', name: 'Prière du soir', bio: 'Chaque soir à 18h30, une prière pour confier sa journée à Dieu. 🌙' },
 ];
 
