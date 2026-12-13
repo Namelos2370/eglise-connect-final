@@ -48,7 +48,10 @@ router.post('/signup', async (req, res) => {
     if (existingUser) return res.status(400).json({ message: email.endsWith('.local') ? "Ce numéro de téléphone est déjà utilisé." : "Cet email est déjà utilisé." });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = new User({ email, password: hashedPassword, name, phone: rawPhone, phoneKey });
+    let referredBy;
+    const ref = String(req.body.ref || '');
+    if (/^[a-f0-9]{24}$/i.test(ref) && await User.exists({ _id: ref })) referredBy = ref;
+    const newUser = new User({ email, password: hashedPassword, name, phone: rawPhone, phoneKey, referredBy });
     await newUser.save();
 
     const token = jwt.sign({ userId: newUser._id }, process.env.JWT_SECRET, { expiresIn: '24h' });
@@ -75,6 +78,15 @@ router.post('/login', async (req, res) => {
 
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '24h' });
     res.status(200).json({ userId: user._id, token });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// 2b. MES INVITATIONS : nombre de personnes inscrites grâce à mon lien
+router.get('/referrals', auth, async (req, res) => {
+  try {
+    const count = await User.countDocuments({ referredBy: req.auth.userId });
+    const recent = await User.find({ referredBy: req.auth.userId }).sort({ createdAt: -1 }).limit(5).select('name photo createdAt');
+    res.json({ count, recent });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 

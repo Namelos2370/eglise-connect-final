@@ -9,6 +9,7 @@ import { FaCamera, FaPaperPlane, FaPen, FaTrash, FaHeart, FaRegHeart, FaComment,
 import ImageModal from '../components/ImageModal';
 import Spinner from '../components/Spinner';
 import API_URL from '../config';
+import InviteCard from '../components/InviteCard';
 import useWatermarkShare from '../components/useWatermarkShare'; 
 
 export default function FeedPage() {
@@ -134,6 +135,8 @@ export default function FeedPage() {
         <FaSearch style={{ position:'absolute', left:'20px', top:'50%', transform:'translateY(-50%)', color:'#aaa' }} />
         <input type="text" placeholder="Rechercher..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={{ paddingLeft:'50px', borderRadius:'30px', border:'none', width:'100%', height:'50px', fontSize:'1rem', boxShadow:'0 2px 10px rgba(0,0,0,0.05)' }} />
       </div>
+
+      {user && <InviteCard user={user} compact />}
 
       {/* --- ZONE DE CRÉATION AMÉLIORÉE --- */}
       {user ? (

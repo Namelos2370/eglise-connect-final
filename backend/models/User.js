@@ -20,6 +20,9 @@ const userSchema = mongoose.Schema({
   // 👇 LE CHAMP LE PLUS IMPORTANT POUR TOI MAINTENANT 👇
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
 
+  // Parrainage : le membre qui a invité cette personne (lien ?ref=<id>)
+  referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
 

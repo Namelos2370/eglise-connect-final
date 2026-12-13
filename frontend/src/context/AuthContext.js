@@ -71,7 +71,7 @@ export const AuthProvider = ({ children }) => {
     const res = await fetch(`${API_URL}/auth/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, ...contact, password })
+      body: JSON.stringify({ name, ...contact, password, ref: (() => { try { return localStorage.getItem('ec_ref') || undefined; } catch (e) { return undefined; } })() })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message);
