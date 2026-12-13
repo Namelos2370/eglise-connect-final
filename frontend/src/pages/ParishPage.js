@@ -67,7 +67,9 @@ export default function ParishPage() {
 
   return (
     <div style={{ maxWidth: 800, margin: '0 auto', padding: 20 }}>
-      <Seo title={parish.name} description={parish.description || `Paroisse ${parish.name} sur Église Connect`} path={`/paroisses/${parish.slug}`} />
+      <Seo title={parish.name} description={parish.description || `Paroisse ${parish.name} sur Église Connect`} path={`/paroisses/${parish.slug}`} image={parish.logo || undefined}
+        jsonLd={{ '@type': 'Church', name: parish.name, url: `https://eglise-connect.com/paroisses/${parish.slug}`, description: parish.description || undefined, image: parish.logo || undefined,
+          address: { '@type': 'PostalAddress', addressLocality: parish.city || undefined, streetAddress: parish.quarter || undefined, addressCountry: parish.country || 'Cameroun' } }} />
       {invited && !isMine && (
         <div className="card" style={{ padding: 15, marginBottom: 15, textAlign: 'center', background: '#fff8e1', border: '1px solid var(--primary)' }}>
           <strong>Vous êtes invité(e) à rejoindre cette paroisse.</strong>

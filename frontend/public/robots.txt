@@ -2,5 +2,17 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /reset-password
+Disallow: /forgot-password
+Disallow: /profile
+Disallow: /inbox
+Disallow: /notifications
+Disallow: /private-chat
+Disallow: /create-event
+Disallow: /edit-event
+Disallow: /user/
+Disallow: /groups
+Disallow: /members
+Disallow: /sermons
+Disallow: /chat
 
 Sitemap: https://eglise-connect.com/sitemap.xml

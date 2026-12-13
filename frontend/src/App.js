@@ -177,6 +177,14 @@ const MainLayout = () => {
     })();
   }, [user]);
   const isAdminRoute = location.pathname.startsWith('/admin');
+  // Les pages privées ne doivent jamais être indexées (le meta robots d'une page publique précédente est remplacé).
+  useEffect(() => {
+    if (/^\/(admin|profile|inbox|notifications|private-chat|create-event|edit-event|user|groups|members|sermons|chat|reset-password|forgot-password)(\/|$)/.test(location.pathname)) {
+      let m = document.head.querySelector('meta[name="robots"]');
+      if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'robots'); document.head.appendChild(m); }
+      m.setAttribute('content', 'noindex, nofollow');
+    }
+  }, [location.pathname]);
 
   return (
     <>

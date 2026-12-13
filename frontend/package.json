@@ -76,7 +76,7 @@
   "start": "react-scripts start",
  
    
-  "build": "react-scripts build",
+  "build": "react-scripts build && node scripts/postbuild-seo.js",
  
    
   "test": "react-scripts test",
