@@ -176,6 +176,13 @@ const MainLayout = () => {
       } catch (e) {}
     })();
   }, [user]);
+    // Lien d'invitation (?ref=<id>) : retenu pour être transmis à l'inscription
+    useEffect(() => {
+      try {
+        const r = new URLSearchParams(window.location.search).get('ref');
+        if (r && /^[a-f0-9]{24}$/i.test(r)) localStorage.setItem('ec_ref', r);
+      } catch (e) { /* stockage indisponible */ }
+    }, []);
   const isAdminRoute = location.pathname.startsWith('/admin');
   // Les pages privées ne doivent jamais être indexées (le meta robots d'une page publique précédente est remplacé).
   useEffect(() => {
