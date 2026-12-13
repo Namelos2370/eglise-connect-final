@@ -73,36 +73,47 @@ function isAvatar(el) {
   return true;
 }
 
+// Chaque bonnet est inséré à côté de sa photo, dans le même conteneur : il défile donc nativement avec elle, sans décalage.
 function ChristmasHats() {
   useEffect(() => {
-    const layer = document.createElement('div');
-    layer.setAttribute('aria-hidden', 'true');
-    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:899;overflow:hidden;';
-    document.body.appendChild(layer);
-    const pool = [];
-    let raf = 0, last = 0;
-    const tick = (t) => {
-      raf = requestAnimationFrame(tick);
-      if (document.hidden || t - last < 60) return;
-      last = t;
-      const vh = window.innerHeight, vw = window.innerWidth;
-      let used = 0;
-      document.querySelectorAll('img, ' + FALLBACK).forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh + 40 || r.right < 0 || r.left > vw || r.width === 0) return;
-        if (!isAvatar(el)) return;
-        let h = pool[used];
-        if (!h) { h = document.createElement('img'); h.src = HAT; h.alt = ''; h.style.cssText = 'position:absolute;display:block;max-width:none;'; layer.appendChild(h); pool.push(h); }
-        const w = Math.max(18, r.width * 0.66);
-        h.style.width = `${w}px`; h.style.height = 'auto';
-        h.style.left = `${r.left + r.width * 0.30}px`; h.style.top = `${r.top - w * 0.52}px`;
-        h.style.transform = 'rotate(14deg)'; h.style.display = 'block';
-        used += 1;
-      });
-      for (let k = used; k < pool.length; k++) pool[k].style.display = 'none';
+    const hats = new Map(); // photo -> bonnet
+    const place = (el, hat) => {
+      let c = hat.parentElement;
+      const r = el.getBoundingClientRect(), cr = c.getBoundingClientRect();
+      const w = Math.max(18, r.width * 0.66);
+      hat.style.width = `${w}px`;
+      hat.style.left = `${r.left - cr.left + c.scrollLeft - c.clientLeft + r.width * 0.30}px`;
+      hat.style.top = `${r.top - cr.top + c.scrollTop - c.clientTop - w * 0.52}px`;
     };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); layer.remove(); };
+    const container = (el) => {
+      let c = el.parentElement;
+      for (let k = 0; k < 2 && c && c !== document.body; k++) {
+        const o = getComputedStyle(c).overflow;
+        if (o === 'visible' || o === '') return c;
+        c = c.parentElement;
+      }
+      return c || document.body;
+    };
+    const scan = () => {
+      if (document.hidden) return;
+      for (const [el, hat] of hats) {
+        if (!el.isConnected || !isAvatar(el)) { hat.remove(); hats.delete(el); }
+        else if (hat.parentElement) place(el, hat);
+      }
+      document.querySelectorAll('img, ' + FALLBACK).forEach((el) => {
+        if (hats.has(el) || !isAvatar(el)) return;
+        const c = container(el);
+        if (getComputedStyle(c).position === 'static') c.style.position = 'relative';
+        const hat = document.createElement('img');
+        hat.src = HAT; hat.alt = ''; hat.setAttribute('aria-hidden', 'true'); hat.setAttribute('data-no-hat', '');
+        hat.style.cssText = 'position:absolute;display:block;max-width:none;height:auto;pointer-events:none;z-index:2;transform:rotate(14deg);';
+        c.appendChild(hat); hats.set(el, hat); place(el, hat);
+      });
+    };
+    scan();
+    const id = setInterval(scan, 350);
+    window.addEventListener('resize', scan);
+    return () => { clearInterval(id); window.removeEventListener('resize', scan); hats.forEach((h) => h.remove()); hats.clear(); };
   }, []);
   return null;
 }
