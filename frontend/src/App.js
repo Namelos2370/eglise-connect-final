@@ -180,7 +180,7 @@ const MainLayout = () => {
     useEffect(() => {
       try {
         const r = new URLSearchParams(window.location.search).get('ref');
-        if (r && /^[a-f0-9]{24}$/i.test(r)) localStorage.setItem('ec_ref', r);
+        if (r && /^[a-z0-9][a-z0-9_-]{2,39}$/i.test(r)) localStorage.setItem('ec_ref', r.toLowerCase());
       } catch (e) { /* stockage indisponible */ }
     }, []);
   const isAdminRoute = location.pathname.startsWith('/admin');
