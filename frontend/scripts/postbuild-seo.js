@@ -105,8 +105,10 @@ async function fetchParishes() {
   const parishPages = parishes.map(p => {
     const where = [p.quarter, p.city].filter(Boolean).join(', ');
     const desc = (p.description || `Paroisse ${p.name}${where ? ` à ${where}` : ''} sur Église Connect : annonces, événements et prières.`).replace(/\s+/g, ' ').slice(0, 158);
+    const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    const horaires = (p.massTimes || []).filter(m => m && DAYS[m.day] && m.time).map(m => `${DAYS[m.day]} ${String(m.time).replace(':', 'h')}${m.label ? ` (${m.label})` : ''}`).join(', ');
     return { path: `/paroisses/${p.slug}`, title: p.name, description: desc, h1: p.name,
-      text: `${where ? `${p.name}, ${where}. ` : ''}Retrouvez les annonces, les événements et les intentions de prière de la paroisse sur Église Connect.`,
+      text: `${where ? `${p.name}, ${where}. ` : ''}${p.address ? `Adresse : ${p.address}. ` : ''}${horaires ? `Horaires : ${horaires}. ` : ''}Retrouvez les annonces, les événements et les intentions de prière de la paroisse sur Église Connect.`,
       priority: '0.7', freq: 'weekly', lastmod: p.updatedAt ? String(p.updatedAt).slice(0, 10) : today };
   });
   for (const p of parishPages) write(p.path, render(tpl, p));

@@ -2,7 +2,8 @@ import { useEffect, useState, useContext, useCallback } from 'react';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import ParishShare from '../components/ParishShare';
 import { toast } from 'react-toastify';
-import { FaChurch, FaMapMarkerAlt, FaUsers, FaCalendarAlt } from 'react-icons/fa';
+import { FaChurch, FaMapMarkerAlt, FaUsers, FaCalendarAlt, FaClock, FaPhone, FaGlobe } from 'react-icons/fa';
+import ParishEditor, { DAYS } from '../components/ParishEditor';
 import Seo from '../components/Seo';
 import Spinner from '../components/Spinner';
 import NotFoundPage from './NotFoundPage';
@@ -65,17 +66,26 @@ export default function ParishPage() {
   if (missing) return <NotFoundPage />;
   if (!parish) return <Spinner />;
 
+  const where = [parish.quarter, parish.city].filter(Boolean).join(', ');
+  const times = [...(parish.massTimes || [])].sort((x, y) => ((x.day + 6) % 7) - ((y.day + 6) % 7) || String(x.time).localeCompare(String(y.time)));
+  const timesText = times.slice(0, 4).map(m => `${DAYS[m.day].toLowerCase()} ${m.time}${m.label ? ` (${m.label})` : ''}`).join(', ');
+  const seoDesc = (parish.description || `${parish.name}${where ? ` à ${where}` : ''} : annonces, événements et prières sur Église Connect.`).replace(/\s+/g, ' ').slice(0, 130)
+    + (timesText && !parish.description ? ` Célébrations : ${timesText}.` : '');
+  const seoDescShort = seoDesc.length > 160 ? `${seoDesc.slice(0, 157).trim()}…` : seoDesc;
+
   return (
     <div style={{ maxWidth: 800, margin: '0 auto', padding: 20 }}>
-      <Seo title={parish.name} description={parish.description || `Paroisse ${parish.name} sur Église Connect`} path={`/paroisses/${parish.slug}`} image={parish.logo || undefined}
-        jsonLd={{ '@type': 'Church', name: parish.name, url: `https://eglise-connect.com/paroisses/${parish.slug}`, description: parish.description || undefined, image: parish.logo || undefined,
-          address: { '@type': 'PostalAddress', addressLocality: parish.city || undefined, streetAddress: parish.quarter || undefined, addressCountry: parish.country || 'Cameroun' } }} />
+      <Seo title={parish.name} description={seoDescShort} path={`/paroisses/${parish.slug}`} image={parish.coverImage || parish.logo || undefined}
+        jsonLd={{ '@type': 'Church', name: parish.name, url: `https://eglise-connect.com/paroisses/${parish.slug}`, description: seoDescShort, image: parish.coverImage || parish.logo || undefined,
+          telephone: parish.publicPhone || undefined, sameAs: parish.website ? [parish.website] : undefined,
+          address: { '@type': 'PostalAddress', addressLocality: parish.city || undefined, streetAddress: [parish.address, parish.quarter].filter(Boolean).join(', ') || undefined, addressCountry: parish.country || 'Cameroun' } }} />
       {invited && !isMine && (
         <div className="card" style={{ padding: 15, marginBottom: 15, textAlign: 'center', background: '#fff8e1', border: '1px solid var(--primary)' }}>
           <strong>Vous êtes invité(e) à rejoindre cette paroisse.</strong>
           <div style={{ marginTop: 8 }}><button onClick={join}>Rejoindre maintenant</button></div>
         </div>
       )}
+      {parish.coverImage && <img src={parish.coverImage} alt={`Photo de ${parish.name}`} width="800" height="300" style={{ width: '100%', maxHeight: 300, objectFit: 'cover', borderRadius: 14, marginBottom: 15 }} />}
       <div className="card" style={{ padding: 25, textAlign: 'center' }}>
         {parish.logo ? <img src={parish.logo} alt={`Logo ${parish.name}`} width="90" height="90" style={{ borderRadius: 16, objectFit: 'cover' }} />
           : <div style={{ fontSize: '3rem', color: 'var(--primary)' }}><FaChurch /></div>}
@@ -87,6 +97,24 @@ export default function ParishPage() {
         </div>
         {canManage && <p style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>Vous gérez cette paroisse.</p>}
       </div>
+
+      {(parish.address || times.length > 0 || parish.publicPhone || parish.website) && (
+        <div className="card" style={{ padding: 20, marginTop: 15 }}>
+          <h2 style={{ marginTop: 0, fontSize: '1.2rem' }}>Informations pratiques</h2>
+          {parish.address && <p style={{ margin: '6px 0' }}><FaMapMarkerAlt style={{ color: 'var(--primary)' }} /> {parish.address}{where ? `, ${where}` : ''}</p>}
+          {times.length > 0 && (
+            <div style={{ margin: '10px 0' }}>
+              <strong><FaClock style={{ color: 'var(--primary)' }} /> Horaires</strong>
+              <ul style={{ margin: '6px 0 0', paddingLeft: 22 }}>
+                {times.map((m, i) => <li key={i}>{DAYS[m.day]} à {m.time.replace(':', 'h')}{m.label ? ` : ${m.label}` : ''}</li>)}
+              </ul>
+            </div>
+          )}
+          {parish.publicPhone && <p style={{ margin: '6px 0' }}><FaPhone style={{ color: 'var(--primary)' }} /> <a href={`tel:${parish.publicPhone.replace(/[^+\d]/g, '')}`}>{parish.publicPhone}</a></p>}
+          {parish.website && <p style={{ margin: '6px 0' }}><FaGlobe style={{ color: 'var(--primary)' }} /> <a href={parish.website} target="_blank" rel="noopener noreferrer">{parish.website.replace(/^https?:\/\//, '')}</a></p>}
+        </div>
+      )}
+      {canManage && <ParishEditor parish={parish} onSaved={load} />}
 
       <ParishShare parish={parish} />
 

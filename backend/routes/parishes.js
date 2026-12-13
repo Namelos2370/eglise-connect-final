@@ -9,6 +9,25 @@ const adminOnly = require('../middleware/adminMiddleware');
 
 const slugify = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
+
+// Champs de la fiche publique, nettoyés (adresse, téléphone public, site, horaires des messes/cultes)
+const MAX_LEN = { address: 200, publicPhone: 30, website: 200 };
+function applyPublicInfo(p, body) {
+  for (const k of Object.keys(MAX_LEN)) {
+    if (body[k] === undefined) continue;
+    let v = String(body[k]).trim().slice(0, MAX_LEN[k]);
+    if (k === 'website' && v && !/^https?:\/\//i.test(v)) v = `https://${v}`;
+    if (k === 'website' && v && !/^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([\/?#][^\s<>"']*)?$/i.test(v)) v = '';
+    p[k] = v;
+  }
+  if (body.massTimes !== undefined) {
+    const arr = Array.isArray(body.massTimes) ? body.massTimes : [];
+    p.massTimes = arr.slice(0, 14)
+      .map(m => ({ label: String((m && m.label) || '').trim().slice(0, 60), day: Number(m && m.day), time: String((m && m.time) || '') }))
+      .filter(m => Number.isInteger(m.day) && m.day >= 0 && m.day <= 6 && /^([01]\d|2[0-3]):[0-5]\d$/.test(m.time));
+  }
+}
+
 // Crée la paroisse pilote si la base n'en a aucune (idempotent)
 async function ensurePilotParish() {
   const exists = await Parish.findOne({ slug: 'saint-blaise-mvog-ebanda' });
@@ -111,6 +130,19 @@ router.post('/:id/logo', auth, upload.single('logo'), async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// Photo de couverture (super-admin ou responsable)
+router.post('/:id/cover', auth, upload.single('cover'), async (req, res) => {
+  try {
+    const p = await Parish.findById(req.params.id);
+    if (!p) return res.status(404).json({ message: 'Paroisse introuvable' });
+    const me = await User.findById(req.auth.userId);
+    if (!(me && (me.role === 'admin' || p.admins.some(a => String(a) === String(me._id))))) return res.status(403).json({ message: 'Accès refusé' });
+    if (!req.file) return res.status(400).json({ message: 'Fichier requis' });
+    p.coverImage = req.file.path; await p.save();
+    res.json({ coverImage: p.coverImage });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // 2. DÉTAIL par slug (publique)
 router.get('/:slug', async (req, res) => {
   try {
@@ -152,6 +184,7 @@ router.put('/:id', auth, async (req, res) => {
     const isManager = me && (me.role === 'admin' || p.admins.some(a => String(a) === String(me._id)));
     if (!isManager) return res.status(403).json({ message: 'Accès refusé' });
     ['name', 'city', 'quarter', 'description', 'logo'].forEach(k => { if (req.body[k] !== undefined) p[k] = req.body[k]; });
+    applyPublicInfo(p, req.body);
     await p.save();
     res.json(p);
   } catch (e) { res.status(500).json({ error: e.message }); }
