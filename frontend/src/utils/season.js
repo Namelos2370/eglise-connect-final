@@ -1,5 +1,5 @@
 // Thème de saison : s'active tout seul autour des fêtes, puis se désactive.
-//  - 15 → 25 décembre : « noel »      - 26 → 31 décembre : « fin »      - 1er → 6 janvier : « an »
+//  - 1er → 25 décembre : « noel »      - 26 → 31 décembre : « fin »      - 1er → 6 janvier : « an »
 // Aperçu : ouvrir le site avec ?noel=1 (force Noël) ou ?noel=0 (coupe le thème) ; retenu pour l'onglet.
 
 export function seasonPhase(date = new Date()) {
@@ -11,7 +11,7 @@ export function seasonPhase(date = new Date()) {
     if (forced === '0') return null;
   } catch (e) { /* stockage indisponible : on suit la date */ }
   const m = date.getMonth() + 1, d = date.getDate();
-  if (m === 12 && d >= 15 && d <= 25) return 'noel';
+  if (m === 12 && d >= 1 && d <= 25) return 'noel';
   if (m === 12 && d >= 26) return 'fin';
   if (m === 1 && d <= 6) return 'an';
   return null;
