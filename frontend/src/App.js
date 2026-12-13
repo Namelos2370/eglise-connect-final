@@ -35,6 +35,7 @@ import ParishPage from './pages/ParishPage';
 import NotFoundPage from './pages/NotFoundPage';
 import CookieBanner from './components/CookieBanner';
 import OfflineBanner from './components/OfflineBanner';
+import SeasonalTheme from './components/SeasonalTheme';
 import PushPrompt from './components/PushPrompt';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
@@ -179,6 +180,7 @@ const MainLayout = () => {
 
   return (
     <>
+      <SeasonalTheme enabled={!isAdminRoute} />
       {!isAdminRoute && <NavigationBar />}
       
       <div className={isAdminRoute ? '' : 'container'}>

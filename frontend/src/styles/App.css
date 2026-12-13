@@ -347,3 +347,18 @@ body:has(.chat-container) .feedback-btn { display: none !important; }
 .comment-sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 3000; display: flex; align-items: flex-end; justify-content: center; }
 .comment-sheet { background: #fff; width: 100%; max-width: 600px; max-height: 75vh; border-radius: 20px 20px 0 0; padding: 18px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; box-sizing: border-box; }
 .comment-list { overflow-y: auto; flex: 1; min-height: 80px; }
+
+/* --- THÈME DE SAISON (Noël → Nouvel An, activé par SeasonalTheme) --- */
+.season-banner {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px;
+  padding: 8px 14px; font-size: 0.9rem; color: #fff; text-align: center;
+  background: linear-gradient(90deg, #8f1f24, #B3282D 40%, #c98a1b 100%);
+}
+.season-banner-link { color: #fff; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+.season-banner-btn {
+  background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 50%;
+  width: 26px; height: 26px; line-height: 26px; padding: 0; cursor: pointer; font-size: 0.95rem;
+}
+.season-banner-btn[aria-pressed="false"] { opacity: 0.55; }
+.theme-noel .navbar { border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, #B3282D, #DFA92E 50%, #2E7D4F) 1; }
+@media (max-width: 600px) { .season-banner { font-size: 0.82rem; padding: 7px 10px; } }
