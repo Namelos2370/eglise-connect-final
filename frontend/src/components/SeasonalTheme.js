@@ -1,9 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { seasonPhase, SEASON_TEXT } from '../utils/season';
 
-const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignoré */ } };
 
 // Étincelles dorées et bleutées qui tombent doucement (discret, léger, coupé si l'utilisateur préfère moins d'animations).
 function Sparkles() {
@@ -54,13 +52,64 @@ function Sparkles() {
   return <canvas ref={ref} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 900 }} />;
 }
 
+// Bonnets de Noël posés sur chaque photo de profil (rond) du site : une seule couche fixe, repositionnée en continu.
+const HAT = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 90"><path d="M12 66 C14 30 40 6 78 10 C70 22 74 40 90 66 Z" fill="#d7263d"/>' +
+  '<path d="M30 40 C40 22 56 14 74 14 C70 24 72 32 76 40 C62 34 44 34 30 40Z" fill="#b01a2e" opacity=".55"/>' +
+  '<rect x="6" y="58" width="90" height="22" rx="11" fill="#fff"/><circle cx="80" cy="12" r="9.5" fill="#fff"/></svg>');
+const FALLBACK = '.fallback-avatar, .user-avatar-fallback, .profile-avatar-fallback';
+
+function isAvatar(el) {
+  if (el.closest('.season-banner, [data-no-hat]')) return false;
+  const r = el.getBoundingClientRect();
+  if (r.width < 22 || r.width > 240 || Math.abs(r.width - r.height) > 4) return false;
+  if (el.tagName === 'IMG') {
+    const alt = (el.getAttribute('alt') || '').toLowerCase(), src = el.getAttribute('src') || '';
+    if (alt.includes('logo') || /logo/i.test(src)) return false;
+    const br = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    const pct = (el.style.borderRadius || '').includes('%') ? parseFloat(el.style.borderRadius) : (br / r.width) * 100;
+    return pct >= 40;
+  }
+  return true;
+}
+
+function ChristmasHats() {
+  useEffect(() => {
+    const layer = document.createElement('div');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:899;overflow:hidden;';
+    document.body.appendChild(layer);
+    const pool = [];
+    let raf = 0, last = 0;
+    const tick = (t) => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden || t - last < 60) return;
+      last = t;
+      const vh = window.innerHeight, vw = window.innerWidth;
+      let used = 0;
+      document.querySelectorAll('img, ' + FALLBACK).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh + 40 || r.right < 0 || r.left > vw || r.width === 0) return;
+        if (!isAvatar(el)) return;
+        let h = pool[used];
+        if (!h) { h = document.createElement('img'); h.src = HAT; h.alt = ''; h.style.cssText = 'position:absolute;display:block;max-width:none;'; layer.appendChild(h); pool.push(h); }
+        const w = Math.max(18, r.width * 0.66);
+        h.style.width = `${w}px`; h.style.height = 'auto';
+        h.style.left = `${r.left + r.width * 0.30}px`; h.style.top = `${r.top - w * 0.52}px`;
+        h.style.transform = 'rotate(14deg)'; h.style.display = 'block';
+        used += 1;
+      });
+      for (let k = used; k < pool.length; k++) pool[k].style.display = 'none';
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); layer.remove(); };
+  }, []);
+  return null;
+}
+
 const SeasonalTheme = ({ enabled = true }) => {
   const phase = seasonPhase();
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const year = new Date().getFullYear() + (new Date().getMonth() === 0 ? -1 : 0);
-  const closedKey = `season-banner-${year}-${phase}`;
-  const [closed, setClosed] = useState(read(closedKey) === '1');
-  const [snow, setSnow] = useState(read('season-sparkles') !== '0');
   const active = enabled && !!phase;
 
   useEffect(() => {
@@ -73,17 +122,12 @@ const SeasonalTheme = ({ enabled = true }) => {
   const t = SEASON_TEXT[phase];
   return (
     <>
-      {snow && !reduce && <Sparkles />}
-      {!closed && (
+      {!reduce && <Sparkles />}
+      <ChristmasHats />
+      {(
         <div className="season-banner" role="note">
           <span className="season-banner-text"><span aria-hidden="true">{t.icon}</span> {t.text}</span>
           <Link to={t.link} className="season-banner-link">{t.cta}</Link>
-          {!reduce && (
-            <button type="button" className="season-banner-btn" aria-pressed={snow} title={snow ? 'Couper les étincelles' : 'Activer les étincelles'}
-              onClick={() => { const v = !snow; setSnow(v); write('season-sparkles', v ? '1' : '0'); }}>✨</button>
-          )}
-          <button type="button" className="season-banner-btn" aria-label="Fermer" title="Fermer"
-            onClick={() => { setClosed(true); write(closedKey, '1'); }}>×</button>
         </div>
       )}
     </>
