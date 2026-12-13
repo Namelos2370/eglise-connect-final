@@ -49,8 +49,11 @@ router.post('/signup', async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
     let referredBy;
-    const ref = String(req.body.ref || '');
-    if (/^[a-f0-9]{24}$/i.test(ref) && await User.exists({ _id: ref })) referredBy = ref;
+    const ref = String(req.body.ref || '').trim().toLowerCase().slice(0, 40);
+    if (ref) {
+      const sponsor = /^[a-f0-9]{24}$/.test(ref) ? await User.findById(ref).select('_id') : await User.findOne({ referralCode: ref }).select('_id');
+      if (sponsor) referredBy = sponsor._id;
+    }
     const newUser = new User({ email, password: hashedPassword, name, phone: rawPhone, phoneKey, referredBy });
     await newUser.save();
 
@@ -86,7 +89,22 @@ router.get('/referrals', auth, async (req, res) => {
   try {
     const count = await User.countDocuments({ referredBy: req.auth.userId });
     const recent = await User.find({ referredBy: req.auth.userId }).sort({ createdAt: -1 }).limit(5).select('name photo createdAt');
-    res.json({ count, recent });
+    const me = await User.findById(req.auth.userId).select('referralCode');
+    res.json({ count, recent, code: (me && me.referralCode) || '' });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// 2c. CHANGER MON CODE DE PARRAINAGE (à tout moment ; vide = revenir au code par défaut)
+const RESERVED_CODES = ['admin', 'administrateur', 'eglise', 'egliseconnect', 'support', 'equipe', 'verset', 'priere', 'sagesse', 'moderateur'];
+router.put('/referral-code', auth, async (req, res) => {
+  try {
+    const code = String(req.body.code || '').trim().toLowerCase();
+    if (!code) { await User.updateOne({ _id: req.auth.userId }, { $unset: { referralCode: 1 } }); return res.json({ code: '' }); }
+    if (!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(code)) return res.status(400).json({ message: "Le code doit faire 3 à 20 caractères : lettres, chiffres, tiret ou underscore." });
+    if (/^[a-f0-9]{24}$/.test(code) || RESERVED_CODES.includes(code)) return res.status(400).json({ message: "Ce code n'est pas disponible." });
+    if (await User.exists({ referralCode: code, _id: { $ne: req.auth.userId } })) return res.status(409).json({ message: "Ce code est déjà pris, choisissez-en un autre." });
+    await User.updateOne({ _id: req.auth.userId }, { $set: { referralCode: code } });
+    res.json({ code });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 

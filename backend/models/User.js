@@ -21,6 +21,8 @@ const userSchema = mongoose.Schema({
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
 
   // Parrainage : le membre qui a invité cette personne (lien ?ref=<id>)
+  // Code de parrainage personnalisable (ex. « gabriel ») ; à défaut, l'identifiant du membre sert de code
+  referralCode: { type: String, lowercase: true, trim: true, unique: true, sparse: true },
   referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
 
   resetPasswordToken: { type: String },
