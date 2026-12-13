@@ -350,15 +350,42 @@ body:has(.chat-container) .feedback-btn { display: none !important; }
 
 /* --- THÈME DE SAISON (Noël → Nouvel An, activé par SeasonalTheme) --- */
 .season-banner {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px;
-  padding: 8px 14px; font-size: 0.9rem; color: #fff; text-align: center;
-  background: linear-gradient(90deg, #8f1f24, #B3282D 40%, #c98a1b 100%);
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: nowrap;
+  padding: 7px 12px; font-size: 0.9rem; color: #fff; text-align: center; white-space: nowrap;
+  background: linear-gradient(90deg, #0f3d2a, #1d6b43 35%, #8f1f24 100%);
+  border-bottom: 2px solid #DFA92E;
 }
-.season-banner-link { color: #fff; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+.season-banner-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.season-banner-link { color: #ffd77a; font-weight: 700; text-decoration: none; white-space: nowrap; border: 1px solid rgba(255,215,122,0.7); padding: 3px 12px; border-radius: 20px; font-size: 0.82rem; }
 .season-banner-btn {
-  background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 50%;
+  flex: none; background: rgba(255,255,255,0.18); color: #fff; border: 0; border-radius: 50%;
   width: 26px; height: 26px; line-height: 26px; padding: 0; cursor: pointer; font-size: 0.95rem;
 }
 .season-banner-btn[aria-pressed="false"] { opacity: 0.55; }
+/* Héros de la page d'accueil aux couleurs de Noël : sapin profond, rouge bougie, or, guirlande lumineuse */
+.theme-noel .home-hero {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 110%, rgba(223,169,46,0.35), transparent 45%),
+    radial-gradient(circle at 90% -10%, rgba(255,255,255,0.14), transparent 40%),
+    linear-gradient(150deg, #0f3d2a 0%, #1d6b43 48%, #8f1f24 100%) !important;
+  padding-top: 78px !important;
+}
+.theme-noel .home-hero h1 { color: #fff7e0; text-shadow: 0 2px 10px rgba(0,0,0,0.35) !important; }
+.theme-noel .home-hero .hero-cta { background: linear-gradient(180deg, #ffe08a, #DFA92E); color: #5a3a00; box-shadow: 0 8px 22px rgba(0,0,0,0.35); }
+.theme-noel .home-hero::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 18px, #ff5a5f 0 6px, transparent 7px) 0 6px / 96px 46px repeat-x,
+    radial-gradient(circle at 50% 18px, #ffd54a 0 6px, transparent 7px) 24px 14px / 96px 46px repeat-x,
+    radial-gradient(circle at 50% 18px, #6fd48a 0 6px, transparent 7px) 48px 6px / 96px 46px repeat-x,
+    radial-gradient(circle at 50% 18px, #8cc4ff 0 6px, transparent 7px) 72px 14px / 96px 46px repeat-x;
+  filter: drop-shadow(0 0 5px rgba(255,235,160,0.9)); animation: noel-twinkle 2.4s ease-in-out infinite alternate;
+}
+.theme-noel .home-hero::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 3px; pointer-events: none; background: rgba(0,0,0,0.35); border-radius: 3px;
+}
+@keyframes noel-twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .theme-noel .home-hero::before { animation: none; } }
 .theme-noel .navbar { border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, #B3282D, #DFA92E 50%, #2E7D4F) 1; }
-@media (max-width: 600px) { .season-banner { font-size: 0.82rem; padding: 7px 10px; } }
+@media (max-width: 600px) { .season-banner { font-size: 0.78rem; padding: 6px 8px; gap: 6px; } .season-banner-link { padding: 2px 9px; font-size: 0.75rem; } }

@@ -18,7 +18,7 @@ export function seasonPhase(date = new Date()) {
 }
 
 export const SEASON_TEXT = {
-  noel: { icon: '🎄', text: 'Joyeux Noël à toute la communauté Église Connect !', link: '/feed', cta: 'Voir les versets de Noël' },
-  fin: { icon: '✨', text: 'Merci pour cette année avec vous : que Dieu couronne l’année qui vient.', link: '/feed', cta: 'Lire le fil' },
-  an: { icon: '🎆', text: 'Bonne et heureuse année ! Que Dieu bénisse chacun de vos jours.', link: '/feed', cta: 'Lire le fil' },
+  noel: { icon: '🎄', text: 'Joyeux Noël à tous !', link: '/feed', cta: 'Versets de Noël' },
+  fin: { icon: '✨', text: 'Merci pour cette année !', link: '/feed', cta: 'Lire le fil' },
+  an: { icon: '🎆', text: 'Bonne et heureuse année !', link: '/feed', cta: 'Lire le fil' },
 };
