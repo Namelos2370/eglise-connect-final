@@ -16,7 +16,7 @@ const EDITORIAL_EMAILS = {
   morning: 'verset@eglise-connect.com', evening: 'priere@eglise-connect.com',
   thought: 'sagesse@eglise-connect.com', story: 'sagesse@eglise-connect.com',
   question: 'equipe@eglise-connect.com', church: 'equipe@eglise-connect.com', prayerwall: 'equipe@eglise-connect.com',
-  quiz: 'equipe@eglise-connect.com', character: 'sagesse@eglise-connect.com', challenge: 'equipe@eglise-connect.com'
+  quiz: 'equipe@eglise-connect.com', character: 'sagesse@eglise-connect.com', challenge: 'equipe@eglise-connect.com', visual: 'verset@eglise-connect.com'
 };
 
 async function resolveAuthor(slot) {
@@ -33,7 +33,7 @@ async function resolveAuthor(slot) {
   return User.findOne({ role: 'admin' }).sort({ createdAt: 1 });
 }
 
-const TITLES = { morning: '🌅 Verset du jour', evening: '🌙 Prière du soir', thought: '💡 Pensée du jour', question: '💬 Question du jour', story: '📖 Histoire de foi', church: '⛪ Vie de l’Église', prayerwall: '🙏 Mur de prières', quiz: '🧩 Quiz biblique', character: '🌟 Personnage biblique', challenge: '🎯 Défi de la semaine', custom: 'Église Connect' };
+const TITLES = { morning: '🌅 Verset du jour', evening: '🌙 Prière du soir', thought: '💡 Pensée du jour', question: '💬 Question du jour', story: '📖 Histoire de foi', church: '⛪ Vie de l’Église', prayerwall: '🙏 Mur de prières', quiz: '🧩 Quiz biblique', character: '🌟 Personnage biblique', challenge: '🎯 Défi de la semaine', visual: '🖼️ Image du jour', custom: 'Église Connect' };
 
 async function publish(sp) {
   try {
@@ -43,7 +43,7 @@ async function publish(sp) {
     const author = await resolveAuthor(sp.slot);
     if (!author) throw new Error('Aucun compte admin trouvé');
     // Compte admin : publié directement (pas de modération)
-    const post = await Post.create({ content: sp.content, author: author._id, parish: sp.parish || undefined, status: 'approved' });
+    const post = await Post.create({ content: sp.content, author: author._id, parish: sp.parish || undefined, status: 'approved', image: sp.image ? `${API_URL}/uploads/daily/img/${sp.image}` : undefined });
     if (sp.video) {
       try {
         await Media.create({ title: sp.videoTitle || TITLES[sp.slot] || 'Vidéo du jour', description: sp.content.split('\n').slice(0, 4).join(' ').replace(/\s+/g, ' ').slice(0, 300), category: sp.videoCategory || 'Autre', fileUrl: `${API_URL}/uploads/daily/${sp.video}`, fileType: 'video', author: author._id, status: 'approved' });
