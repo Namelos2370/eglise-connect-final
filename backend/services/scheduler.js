@@ -15,7 +15,8 @@ let running = false;
 const EDITORIAL_EMAILS = {
   morning: 'verset@eglise-connect.com', evening: 'priere@eglise-connect.com',
   thought: 'sagesse@eglise-connect.com', story: 'sagesse@eglise-connect.com',
-  question: 'equipe@eglise-connect.com', church: 'equipe@eglise-connect.com', prayerwall: 'equipe@eglise-connect.com'
+  question: 'equipe@eglise-connect.com', church: 'equipe@eglise-connect.com', prayerwall: 'equipe@eglise-connect.com',
+  quiz: 'equipe@eglise-connect.com', character: 'sagesse@eglise-connect.com', challenge: 'equipe@eglise-connect.com'
 };
 
 async function resolveAuthor(slot) {
@@ -32,7 +33,7 @@ async function resolveAuthor(slot) {
   return User.findOne({ role: 'admin' }).sort({ createdAt: 1 });
 }
 
-const TITLES = { morning: '🌅 Verset du jour', evening: '🌙 Prière du soir', thought: '💡 Pensée du jour', question: '💬 Question du jour', story: '📖 Histoire de foi', church: '⛪ Vie de l’Église', prayerwall: '🙏 Mur de prières', custom: 'Église Connect' };
+const TITLES = { morning: '🌅 Verset du jour', evening: '🌙 Prière du soir', thought: '💡 Pensée du jour', question: '💬 Question du jour', story: '📖 Histoire de foi', church: '⛪ Vie de l’Église', prayerwall: '🙏 Mur de prières', quiz: '🧩 Quiz biblique', character: '🌟 Personnage biblique', challenge: '🎯 Défi de la semaine', custom: 'Église Connect' };
 
 async function publish(sp) {
   try {
