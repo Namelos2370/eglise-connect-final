@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       <p><strong>Nous ne revendons jamais vos données à des tiers.</strong></p>
 
       <h3>4. Hébergement, cookies et mesure d'audience</h3>
-      <p>Les données sont hébergées sur un serveur sécurisé (communications chiffrées en HTTPS) ; les images sont stockées chez Cloudinary. Nous utilisons le stockage local de votre navigateur pour maintenir votre connexion (nécessaire au service). Avec votre accord uniquement, nous activons une mesure d'audience anonyme (Vercel Analytics, sans cookie publicitaire ni profilage). Vous pouvez refuser ou changer d'avis en effaçant les données du site dans votre navigateur.</p>
+      <p>Les données sont hébergées sur un serveur sécurisé (communications chiffrées en HTTPS) ; les images sont stockées chez Cloudinary. Nous utilisons le stockage local de votre navigateur pour maintenir votre connexion (nécessaire au service). Avec votre accord uniquement, nous activons une mesure d'audience anonyme (Vercel Analytics) et l'affichage de publicités Google AdSense sur certaines pages publiques (accueil, paroisses, présentation) ; Google peut alors utiliser des cookies publicitaires, selon sa propre politique de confidentialité. Aucune publicité n'apparaît dans les messages, les prières ni l'espace d'administration, et si vous refusez, aucun cookie publicitaire n'est déposé. Vous pouvez refuser ou changer d'avis en effaçant les données du site dans votre navigateur.</p>
 
       <h3>5. Durée de conservation</h3>
       <p>Vos données sont conservées tant que votre compte est actif, puis supprimées sur demande.</p>

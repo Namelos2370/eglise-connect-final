@@ -389,3 +389,6 @@ body:has(.chat-container) .feedback-btn { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .theme-noel .home-hero::before { animation: none; } }
 .theme-noel .navbar { border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, #B3282D, #DFA92E 50%, #2E7D4F) 1; }
 @media (max-width: 600px) { .season-banner { font-size: 0.78rem; padding: 6px 8px; gap: 6px; } .season-banner-link { padding: 2px 9px; font-size: 0.75rem; } }
+
+/* Publicité : jamais sur les pages privées (messages, fil, prières, admin…) */
+body.no-ads ins.adsbygoogle, body.no-ads .google-auto-placed, body.no-ads iframe[id^="aswift"], body.no-ads [id^="google_ads_iframe"], body.no-ads [id^="google_vignette"], body.no-ads .adsbygoogle-noablate { display: none !important; }
