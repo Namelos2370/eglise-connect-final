@@ -227,7 +227,7 @@ router.post('/scheduled', async (req, res) => {
     const { content, scheduledFor, slot, notify } = req.body;
     const when = new Date(scheduledFor);
     if (!content || !String(content).trim() || isNaN(when)) return res.status(400).json({ error: 'Contenu et date valides requis' });
-    const sp = await ScheduledPost.create({ content: String(content).trim(), scheduledFor: when, slot: ['morning', 'evening', 'thought', 'question', 'story', 'church', 'prayerwall'].includes(slot) ? slot : 'custom', notify: notify !== false });
+    const sp = await ScheduledPost.create({ content: String(content).trim(), scheduledFor: when, slot: ['morning', 'evening', 'thought', 'question', 'story', 'church', 'prayerwall', 'quiz', 'character', 'challenge'].includes(slot) ? slot : 'custom', notify: notify !== false });
     res.status(201).json(sp);
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
